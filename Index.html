@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Slide Generator Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Playfair+Display&family=Montserrat&family=Oswald&display=swap" rel="stylesheet">
+
+  <!-- Fabric JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+
+  <!-- html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      margin-bottom: 15px;
+    }
+
+    button, select, input {
+      margin: 5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    button {
+      background: #22c55e;
+      color: white;
+    }
+
+    canvas {
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🔥 Slide Generator Pro (Instagram Style)</h2>
+
+<div class="controls">
+  <input type="file" id="bgUpload" accept="image/*">
+
+  <button onclick="addText()">Tambah Teks</button>
+
+  <select onchange="changeFont(this.value)">
+    <option value="Poppins">Poppins</option>
+    <option value="Playfair Display">Playfair</option>
+    <option value="Montserrat">Montserrat</option>
+    <option value="Oswald">Oswald</option>
+  </select>
+
+  <button onclick="zoom(2)">Zoom +</button>
+  <button onclick="zoom(-2)">Zoom -</button>
+
+  <button onclick="downloadSlide()">Download HD</button>
+</div>
+
+<!-- Canvas -->
+<canvas id="canvas" width="360" height="640"></canvas>
+
+<script>
+  const canvas = new fabric.Canvas('canvas');
+
+  // Upload Background
+  document.getElementById('bgUpload').addEventListener('change', function(e) {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      fabric.Image.fromURL(event.target.result, function(img) {
+        img.scaleToWidth(canvas.width);
+        img.scaleToHeight(canvas.height);
+        canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+      });
+    }
+    reader.readAsDataURL(e.target.files[0]);
+  });
+
+  // Tambah teks
+  function addText() {
+    const text = new fabric.IText('Tulis di sini...', {
+      left: 50,
+      top: 100,
+      fill: '#ffffff',
+      fontSize: 24,
+      fontFamily: 'Poppins'
+    });
+    canvas.add(text);
+    canvas.setActiveObject(text);
+  }
+
+  // Ganti font
+  function changeFont(font) {
+    const obj = canvas.getActiveObject();
+    if (obj) {
+      obj.set('fontFamily', font);
+      canvas.renderAll();
+    }
+  }
+
+  // Zoom teks
+  function zoom(val) {
+    const obj = canvas.getActiveObject();
+    if (obj) {
+      obj.set('fontSize', obj.fontSize + val);
+      canvas.renderAll();
+    }
+  }
+
+  // Download HD
+  function downloadSlide() {
+    html2canvas(document.getElementById('canvas'), {
+      scale: 3
+    }).then(canvasImg => {
+      const link = document.createElement('a');
+      link.download = 'slide-hd.png';
+      link.href = canvasImg.toDataURL();
+      link.click();
+    });
+  }
+</script>
+
+</body>
+</html>
